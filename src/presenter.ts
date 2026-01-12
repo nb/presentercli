@@ -342,6 +342,15 @@ export class Presenter {
    * Handle help display
    */
   private handleHelp(): void {
+    // Treat help as a modal: pause global input handling so we don't
+    // process the same keypress both as "dismiss" and as a normal action.
+    this.inputHandler.stopListening();
+    // Keep raw keypress behavior (no Enter) while the modal is visible.
+    if (process.stdin.isTTY) {
+      process.stdin.setRawMode(true);
+      process.stdin.resume();
+    }
+
     clearScreen();
     console.log(chalk.bold.green('\n  Keyboard Shortcuts\n'));
     console.log(chalk.dim('  ─'.repeat(40)));
@@ -364,6 +373,7 @@ export class Presenter {
     // Wait for any key
     const handleReturn = () => {
       process.stdin.removeListener('data', handleReturn);
+      this.inputHandler.startListening();
       this.render().catch(console.error);
     };
 
@@ -375,10 +385,14 @@ export class Presenter {
    * BUG: Doesn't stop inputHandler, causing double keypress processing
    */
   private handleStats(): void {
-    // BUG: Should call this.inputHandler.stopListening() here!
-    // Without stopping, the inputHandler continues processing keys
-    // while our once() handler below ALSO processes the dismiss key.
-    // Result: pressing 'n' to dismiss stats ALSO navigates to next slide.
+    // Treat stats as a modal: pause global input handling so we don't
+    // process the same keypress both as "dismiss" and as a normal action.
+    this.inputHandler.stopListening();
+    // Keep raw keypress behavior (no Enter) while the modal is visible.
+    if (process.stdin.isTTY) {
+      process.stdin.setRawMode(true);
+      process.stdin.resume();
+    }
 
     clearScreen();
 
@@ -406,8 +420,7 @@ export class Presenter {
     // Wait for any key to dismiss
     const handleReturn = () => {
       process.stdin.removeListener('data', handleReturn);
-      // BUG: Should call this.inputHandler.startListening() here
-      // but since we never stopped it, this is "fine" (masks the real bug)
+      this.inputHandler.startListening();
       this.render().catch(console.error);
     };
 
