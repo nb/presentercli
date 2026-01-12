@@ -320,14 +320,9 @@ export class Presenter {
    * Log navigation history for debugging
    */
   private logNavigationHistory(): void {
-    const history = this.navigator.getHistory();
-
-    // Remove first entry (starting point) for cleaner display
-    if (history.length > 0) {
-      history.shift();
-    }
-
-    logger.debug('Navigation history', { history });
+    // Use slice(1) to exclude starting point - cleaner than shift() and never mutates
+    const historyWithoutStart = this.navigator.getHistory().slice(1);
+    logger.debug('Navigation history', { history: historyWithoutStart });
   }
 
   /**
