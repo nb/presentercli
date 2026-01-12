@@ -69,12 +69,6 @@ export interface PresenterConfig {
   presentationMode: boolean;
 }
 
-export interface NavigationState {
-  currentIndex: number;
-  totalSlides: number;
-  history: number[];
-}
-
 export interface KeyPress {
   key: string;
   timestamp: number;

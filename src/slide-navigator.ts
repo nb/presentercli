@@ -4,7 +4,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { Slide, NavigationState } from './types';
+import { Slide } from './types';
 import { logger } from './logger';
 
 export class SlideNavigator {
@@ -190,21 +190,11 @@ export class SlideNavigator {
   }
 
   /**
-   * Get navigation state
-   */
-  getNavigationState(): NavigationState {
-    return {
-      currentIndex: this.currentIndex,
-      totalSlides: this.slides.length,
-      history: this.history,
-    };
-  }
-
-  /**
    * Get navigation history
+   * Returns a copy to prevent external mutation of internal state
    */
   getHistory(): number[] {
-    return this.history;
+    return [...this.history];
   }
 
   /**
